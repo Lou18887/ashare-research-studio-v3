@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A股智研室</title>
+<style>:root{--bg:#f3f5f7;--fg:#17212e;--card:#fff;--line:#d9dee5;--up:#c8252c;--dn:#12805c}
+@media(prefers-color-scheme:dark){:root{--bg:#111a25;--fg:#e4e9f0;--card:#1a2635;--line:#304055;--up:#ff6268;--dn:#3ecf98;color-scheme:dark}}
+body{margin:0 auto;max-width:1100px;padding:16px;background:var(--bg);color:var(--fg);font:15px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}
+.box{background:var(--card);border-top:2px solid var(--fg);padding:8px 12px;margin:12px 0;overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}.up{color:var(--up)}.dn{color:var(--dn)}h1{margin:0;font-size:24px}h2{font-size:17px}</style>
+<h1>A股智研室</h1><div id="m" class="box">加载中</div>
+<div class="box" id="th">题材:暂无数据</div>
+<h2>二连板研究</h2><label>第二板日期 <input type="date" id="d"></label><div class="box"><table id="t"></table></div>
+<h2>二进三统计</h2><div class="box"><table id="s"></table></div><p>仅供个人研究,不构成投资建议。涨停池不含 ST 股票。</p>
+<script>
+const $=i=>document.getElementById(i),e=v=>v==null||v===''?'暂无数据':String(v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
+const yi=v=>v==null?e(v):(v/1e8).toFixed(2)+'亿',pc=v=>v==null?e(v):`<span class="${v>0?'up':v<0?'dn':''}">${v.toFixed(2)}%</span>`;
+const table=(id,h,rows)=>$(id).innerHTML=rows.length?'<tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>`<td>${x}</td>`).join('')+'</tr>').join(''):'<tr><td>暂无数据</td></tr>';
+const fail=id=>x=>$(id).textContent='读取失败,请稍后刷新('+x.message+')';
+async function pairs(){const{data}=await get('/api/pairs'+($('d').value?'?date='+$('d').value:''));
+table('t',['晋级','股票','涨停原因','行业','首封','末封','开板','封单','成交额','换手','流通市值','次日开','次日高','次日收'],data.map(r=>[
+`<span class="up">■■</span>${r.promoted==null?'□ 待定':r.promoted?'<span class="up">■ 三板</span>':'□ 断板'}`,e(r.name)+' '+e(r.code),e(r.reason)+(r.manual?'(手动)':'')+` <button onclick="editReason('${e(r.code)}','${e(r.trade_date)}')">改</button>`,e(r.industry),e(r.first_seal),e(r.last_seal),e(r.breaks),yi(r.seal_fund),yi(r.amount),r.turnover==null?e():r.turnover.toFixed(2)+'%',yi(r.float_cap),pc(r.open_pct),pc(r.high_pct),pc(r.close_pct)]))}
+get('/api/themes').then(({date,data})=>{if(data.length)$('th').textContent=date+' 题材热度:'+data.map(([t,n])=>t+' '+n).join(' / ')}).catch(fail('th'));
+$('d').onchange=()=>pairs().catch(fail('t'));pairs().catch(fail('t'));
+get('/api/market').then(({data:x})=>$('m').innerHTML=x?`${e(x.trade_date)}(来源 ${e(x.source)},更新 ${e(x.updated_at)} UTC)<br>上证 ${e(x.sh)} / 深证 ${e(x.sz)} / 创业板 ${e(x.cyb)}<br><span class="up">涨停 ${e(x.up_count)}</span> / <span class="dn">跌停 ${e(x.down_count)}</span> / 连板 ${e(x.multi_count)} / 沪深成交额 ${yi(x.amount)}`:'暂无数据,请先运行采集任务').catch(fail('m'));
+get('/api/stats').then(({data})=>table('s',['维度','区间','样本','成功率','统计区间'],data.flatMap(d=>d.groups.map(g=>[d.dim,g.label,g.n,g.rate==null?'样本不足':(g.rate*100).toFixed(1)+'%',g.from+' 至 '+g.to])))).catch(fail('s'));
+</script>
+<h2>智能选股(均衡模型)</h2><div class="box"><input id="pe" placeholder="PE 上限" size="7"> <input id="roe" placeholder="ROE 下限" size="7"> <input id="rev" placeholder="营收增速下限" size="10"> <button id="go">筛选</button><table id="sc"></table></div>
+<h2>个股研究</h2><div class="box"><input id="code" placeholder="6位代码" size="8"> <button id="q">查询</button><div id="info"></div><div id="k"></div></div>
+<h2>持仓与自选</h2><div class="box"><button id="login">输入管理密钥</button><br>
+<input id="c" placeholder="代码" size="7"> <input id="n" placeholder="股数" size="6"> <input id="cost" placeholder="成本价" size="6"> <input id="bd" type="date" aria-label="买入日期"> <input id="why" placeholder="关注原因" size="12"> <button id="addp">加持仓</button> <button id="addw">加自选</button>
+<table id="pf"></table><table id="wl"></table></div>
+<script src="more.js"></script></html>

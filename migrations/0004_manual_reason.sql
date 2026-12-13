@@ -1,0 +1,2 @@
+CREATE TABLE manual_reason(code TEXT,trade_date TEXT,reason TEXT NOT NULL,updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(code,trade_date));
+CREATE VIEW v_limitup AS SELECT l.code,l.trade_date,l.name,l.industry,l.boards,l.first_seal,l.last_seal,l.breaks,l.seal_fund,l.amount,l.turnover,l.pct,l.float_cap,l.source,COALESCE(m.reason,l.reason) reason,m.reason IS NOT NULL manual FROM limitup_daily l LEFT JOIN manual_reason m ON m.code=l.code AND m.trade_date=l.trade_date;

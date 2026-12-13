@@ -1,0 +1,24 @@
+name: daily-collect
+on:
+  schedule: [{cron: '30 10 * * 1-5'}]   # 北京时间 18:30
+  workflow_dispatch:
+    inputs: {date: {description: '补采日期 YYYY-MM-DD(可空)', required: false}}
+permissions: {contents: read}
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r collector/requirements.txt
+      - run: set -o pipefail; python collector/collect.py ${DATE:+--date "$DATE"} 2>&1 | tee collect.log
+        shell: bash
+        env:
+          DATE: ${{ inputs.date }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          COLLECT_SECRET: ${{ secrets.COLLECT_SECRET }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: {name: collect-log, path: collect.log}

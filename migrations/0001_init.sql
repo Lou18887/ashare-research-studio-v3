@@ -1,0 +1,11 @@
+CREATE TABLE stocks(code TEXT PRIMARY KEY,name TEXT,industry TEXT,board TEXT,source TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE daily_quotes(code TEXT,trade_date TEXT,open REAL,high REAL,low REAL,close REAL,preclose REAL,source TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(code,trade_date));
+CREATE TABLE limitup_daily(code TEXT,trade_date TEXT,name TEXT,industry TEXT,boards INTEGER,first_seal TEXT,last_seal TEXT,breaks INTEGER,seal_fund REAL,amount REAL,turnover REAL,pct REAL,float_cap REAL,source TEXT,raw TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(code,trade_date));
+CREATE TABLE limitup_pairs(code TEXT,date1 TEXT,date2 TEXT,source TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(code,date2));
+CREATE TABLE limitup_followups(code TEXT,date2 TEXT,next_date TEXT,open_pct REAL,high_pct REAL,close_pct REAL,promoted INTEGER,source TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(code,date2));
+CREATE TABLE scan_runs(trade_date TEXT PRIMARY KEY,status TEXT,message TEXT,source TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE watchlist(code TEXT PRIMARY KEY,reason TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE portfolio(id INTEGER PRIMARY KEY,code TEXT,name TEXT,shares REAL,cost REAL,buy_date TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE market_summary(trade_date TEXT PRIMARY KEY,sh REAL,sz REAL,cyb REAL,up_count INTEGER,down_count INTEGER,multi_count INTEGER,source TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP, updated_at TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX idx_lu_date ON limitup_daily(trade_date);
+CREATE INDEX idx_pair_date ON limitup_pairs(date2);
