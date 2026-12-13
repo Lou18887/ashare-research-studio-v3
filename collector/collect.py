@@ -41,7 +41,7 @@ def optional(fn, errors):
         errors.append(str(e)[:120]); return None
 
 def build(target):
-    cal = [str(d)[:10] for d in ak.tool_trade_date_hist_sina()["trade_date"]]
+    cal = [str(d)[:10] for d in ak.calendar_trade_date_hist_sina()["trade_date"]]
     days = last_days(cal, target)
     if not days: return None
     d0, d1, d2 = days
